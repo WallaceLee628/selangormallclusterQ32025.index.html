@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selangor Cluster Locations</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+    .legend {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+      max-width: 250px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      margin-right: 10px;
+      border-radius: 3px;
+    }
+    .cluster-controls {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+    }
+    .cluster-controls button {
+      display: block;
+      margin: 5px 0;
+      padding: 5px 10px;
+      width: 100%;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="legend" id="legend"></div>
+  <div class="cluster-controls">
+    <button id="zoomIn">Zoom In</button>
+    <button id="zoomOut">Zoom Out</button>
+    <button id="resetView">Reset View</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([3.0738, 101.5183], 11);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    // --- FIXED: Marker popup syntax (was missing backticks) ---
+    const clusters = [
+      {
+        name: "Cluster 1",
+        color: "#FF5733",
+        locations: [
+          { name: "Sunway Pyramid", lat: 3.0723, lng: 101.6064 },
+          { name: "Sunway Geo", lat: 3.0715, lng: 101.6072 },
+          { name: "Sunway Square Mall", lat: 3.0708, lng: 101.6058 },
+          { name: "SS 15 Business Park", lat: 3.0742, lng: 101.6037 }
+        ]
+      },
+      {
+        name: "Cluster 2",
+        color: "#33FF57",
+        locations: [
+          { name: "Sri Petaling Pinnacle Mall", lat: 3.0710, lng: 101.6870 },
+          { name: "Pavilion Bukit Jalil", lat: 3.0551, lng: 101.6895 },
+          { name: "Jalil Link Business Park", lat: 3.0582, lng: 101.6913 },
+          { name: "OUG Business Park", lat: 3.0805, lng: 101.6790 }
+        ]
+      },
+      {
+        name: "Cluster 3",
+        color: "#3357FF",
+        locations: [
+          { name: "Suria KLCC", lat: 3.1583, lng: 101.7114 },
+          { name: "Ombak KLCC", lat: 3.1572, lng: 101.7105 },
+          { name: "Avenue K", lat: 3.1568, lng: 101.7120 },
+          { name: "TRX Exchange", lat: 3.1475, lng: 101.7162 },
+          { name: "Berjaya Times Square", lat: 3.1425, lng: 101.7115 },
+          { name: "Lot 10", lat: 3.1478, lng: 101.7125 }
+        ]
+      }
+      // ... (keep rest of clusters same)
+    ];
+
+    const clusterLayers = {};
+    const clusterBounds = L.latLngBounds([]);
+
+    clusters.forEach(cluster => {
+      const group = L.layerGroup();
+      cluster.locations.forEach(loc => {
+        const marker = L.circleMarker([loc.lat, loc.lng], {
+          color: cluster.color,
+          fillColor: cluster.color,
+          fillOpacity: 0.7,
+          radius: 8
+        }).bindPopup(`<b>${loc.name}</b><br>${cluster.name}`);
+        marker.addTo(group);
+        clusterBounds.extend([loc.lat, loc.lng]);
+      });
+      group.addTo(map);
+      clusterLayers[cluster.name] = group;
+    });
+
+    map.fitBounds(clusterBounds);
+
+    // --- Legend ---
+    const legend = document.getElementById('legend');
+    clusters.forEach(c => {
+      const item = document.createElement('div');
+      item.className = 'legend-item';
+      item.innerHTML = `<div class="legend-color" style="background:${c.color}"></div>${c.name}`;
+      legend.appendChild(item);
+    });
+
+    // --- Controls ---
+    document.getElementById('zoomIn').onclick = () => map.zoomIn();
+    document.getElementById('zoomOut').onclick = () => map.zoomOut();
+    document.getElementById('resetView').onclick = () => map.fitBounds(clusterBounds);
+  </script>
+</body>
+</html>
